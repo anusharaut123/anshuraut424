@@ -18,12 +18,12 @@
             <div class="col-lg-8 col-md-7 col-sm-12 left">
 
                 <div class="room-detail-carousel owl-carousel">
-                    <div class="item" style="background-image:url({{ asset('uploads/'.$single_room_data->featured_photo) }});">
+                    <div class="item" style="background-image:url({{ asset('uploads/' . ($single_room_data->featured_photo ?? 'default-room.jpg')) }});">
                         <div class="bg"></div>
                     </div>
                     
                     @foreach($single_room_data->rRoomPhoto as $item)
-                    <div class="item" style="background-image:url({{ asset('uploads/'.$item->photo) }});">
+                    <div class="item" style="background-image:url({{ asset('uploads/' . ($item->photo ?? 'default-room.jpg')) }});">
                         <div class="bg"></div>
                     </div>
                     @endforeach
@@ -42,12 +42,16 @@
                     </div>
                     <div class="row">
                         @php
-                        $arr = explode(',',$single_room_data->amenities);
-                        for($j=0;$j<count($arr);$j++) {
-                            $temp_row = \App\Models\Amenity::where('id',$arr[$j])->first();
-                            echo '<div class="col-lg-6 col-md-12">';
-                            echo '<div class="item"><i class="fa fa-check-circle"></i> '.$temp_row->name.'</div>';
-                            echo '</div>';
+                        if($single_room_data->amenities) {
+                            $arr = explode(',',$single_room_data->amenities);
+                            for($j=0;$j<count($arr);$j++) {
+                                $temp_row = \App\Models\Amenity::where('id',$arr[$j])->first();
+                                if($temp_row) {
+                                    echo '<div class="col-lg-6 col-md-12">';
+                                    echo '<div class="item"><i class="fa fa-check-circle"></i> '.$temp_row->name.'</div>';
+                                    echo '</div>';
+                                }
+                            }
                         }
                         @endphp
                     </div>

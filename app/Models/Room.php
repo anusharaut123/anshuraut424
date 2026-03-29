@@ -16,7 +16,9 @@ class Room extends Model
 
     protected $fillable = [
         'name', 'description', 'price', 'total_rooms', 'capacity', 
-        'amenities', 'size', 'bed_type', 'view_type', 'smoking_allowed'
+        'amenities', 'size', 'bed_type', 'view_type', 'smoking_allowed',
+        'total_beds', 'total_bathrooms', 'total_balconies', 'total_guests', 
+        'total_children', 'featured_photo', 'video_id'
     ];
 
     protected $casts = [

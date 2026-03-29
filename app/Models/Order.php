@@ -13,8 +13,16 @@ class Order extends Model
         'booking_date' => 'date'
     ];
 
-    public function order_details()
+    public function orderDetails()
     {
-        return $this->hasOne(OrderDetail::class,'order_id');
+        return $this->hasMany(OrderDetail::class, 'order_id');
+    }
+
+    /**
+     * Get the customer that owns the order.
+     */
+    public function customer()
+    {
+        return $this->belongsTo(Customer::class);
     }
 }

@@ -53,43 +53,48 @@ class RoomController extends Controller
 
     public function single_room($id, Request $request)
     {
-        $single_room_data = Room::with(['rRoomPhoto', 'feedbacks', 'orderDetails'])
-            ->where('id', $id)
-            ->first();
+        try {
+            $single_room_data = Room::with(['rRoomPhoto', 'feedbacks', 'orderDetails'])
+                ->where('id', $id)
+                ->first();
 
-        if (!$single_room_data) {
-            return redirect()->route('room')->with('error', 'Room not found');
-        }
+            if (!$single_room_data) {
+                return redirect()->route('room')->with('error', 'Room not found');
+            }
 
-        // Get availability status
-        $availability_status = $single_room_data->getAvailabilityStatus();
-        
-        // Get similar rooms based on price and capacity
-        $similar_rooms = Room::with(['rRoomPhoto', 'feedbacks'])
-            ->where('id', '!=', $id)
-            ->where('price', '>=', $single_room_data->price * 0.8)
-            ->where('price', '<=', $single_room_data->price * 1.2)
-            ->where('capacity', '>=', $single_room_data->capacity - 1)
-            ->where('capacity', '<=', $single_room_data->capacity + 1)
-            ->limit(4)
-            ->get();
-
-        // Get personalized recommendations if user is logged in
-        $personalized_recommendations = [];
-        if (Auth::guard('customer')->check()) {
-            $customer = Auth::guard('customer')->user();
-            $preferences = $this->getUserPreferences($customer);
-            $personalized_recommendations = Room::getRecommendations($preferences)
+            // Get availability status
+            $availability_status = $single_room_data->getAvailabilityStatus();
+            
+            // Get similar rooms based on price and capacity
+            $similar_rooms = Room::with(['rRoomPhoto', 'feedbacks'])
                 ->where('id', '!=', $id)
-                ->take(3);
-        }
+                ->where('price', '>=', $single_room_data->price * 0.8)
+                ->where('price', '<=', $single_room_data->price * 1.2)
+                ->where('capacity', '>=', $single_room_data->capacity - 1)
+                ->where('capacity', '<=', $single_room_data->capacity + 1)
+                ->limit(4)
+                ->get();
 
-        return view('front.room_detail', compact(
-            'single_room_data', 
-            'availability_status', 
-            'similar_rooms', 
-            'personalized_recommendations'
-        ));
+            // Get personalized recommendations if user is logged in
+            $personalized_recommendations = [];
+            if (Auth::guard('customer')->check()) {
+                $customer = Auth::guard('customer')->user();
+                $preferences = $this->getUserPreferences($customer);
+                $personalized_recommendations = Room::getRecommendations($preferences)
+                    ->where('id', '!=', $id)
+                    ->take(3);
+            }
+
+            return view('front.room_detail', compact(
+                'single_room_data', 
+                'availability_status', 
+                'similar_rooms', 
+                'personalized_recommendations'
+            ));
+            
+        } catch (\Exception $e) {
+            return redirect()->route('room')->with('error', 'Error loading room details: ' . $e->getMessage());
+        }
     }
 
     /**
