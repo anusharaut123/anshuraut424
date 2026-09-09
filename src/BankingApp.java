@@ -125,8 +125,8 @@ public class BankingApp {
         System.out.println("4. Withdraw Money");
         System.out.println("5. Transfer Funds");
         System.out.println("6. View Transaction History");
-        System.out.println("7. Multi-threaded Transfer (Bonus)");
-        System.out.println("8. Logout");
+        // System.out.println("7. Multi-threaded Transfer (Bonus)");
+        System.out.println("7. Logout");
         System.out.print("Enter your choice: ");
 
         try {
@@ -151,10 +151,10 @@ public class BankingApp {
                 case 6:
                     viewTransactionHistory();
                     break;
+                // case 7:
+                    //multiThreadedTransfer();
+                    //break;
                 case 7:
-                    multiThreadedTransfer();
-                    break;
-                case 8:
                     logout();
                     break;
                 default:
